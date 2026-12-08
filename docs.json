@@ -1389,11 +1389,27 @@
                     ]
                   },
                   {
-                    "group": "الطلبات",
+                    "group": "المتجر الإلكتروني",
                     "pages": [
-                      "ar/help-center/guides/orders/overview",
-                      "ar/help-center/guides/orders/views-and-status",
-                      "ar/help-center/guides/orders/sources"
+                      {
+                        "group": "الطلبات",
+                        "pages": [
+                          "ar/help-center/guides/orders/overview",
+                          "ar/help-center/guides/orders/views-and-status",
+                          "ar/help-center/guides/orders/sources"
+                        ]
+                      },
+                      {
+                        "group": "المنتجات",
+                        "pages": [
+                          "ar/help-center/guides/products/overview",
+                          "ar/help-center/guides/products/add-product",
+                          "ar/help-center/guides/products/categories-variants",
+                          "ar/help-center/guides/products/import",
+                          "ar/help-center/guides/products/feed"
+                        ]
+                      },
+                      "ar/help-center/guides/orders/abandoned-carts"
                     ]
                   }
                 ]
@@ -1423,15 +1439,6 @@
                       "ar/help-center/guides/settings/tags",
                       "ar/help-center/guides/settings/properties",
                       "ar/help-center/guides/settings/lead-stages",
-                      {
-                        "group": "المنتجات والخدمات",
-                        "pages": [
-                          "ar/help-center/guides/settings/products/overview",
-                          "ar/help-center/guides/settings/products/add-product",
-                          "ar/help-center/guides/settings/products/categories-variants",
-                          "ar/help-center/guides/settings/products/import"
-                        ]
-                      },
                       {
                         "group": "الإشعارات",
                         "pages": [
@@ -2340,8 +2347,24 @@
       "destination": "/ar/help-center/guides/settings/team/permissions"
     },
     {
+      "source": "/ar/help-center/guides/settings/products/overview",
+      "destination": "/ar/help-center/guides/products/overview"
+    },
+    {
+      "source": "/ar/help-center/guides/settings/products/add-product",
+      "destination": "/ar/help-center/guides/products/add-product"
+    },
+    {
+      "source": "/ar/help-center/guides/settings/products/categories-variants",
+      "destination": "/ar/help-center/guides/products/categories-variants"
+    },
+    {
+      "source": "/ar/help-center/guides/settings/products/import",
+      "destination": "/ar/help-center/guides/products/import"
+    },
+    {
       "source": "/ar/help-center/guides/settings/doc-2279107",
-      "destination": "/ar/help-center/guides/settings/products/overview"
+      "destination": "/ar/help-center/guides/products/overview"
     },
     {
       "source": "/ar/help-center/guides/settings/doc-1890608",
