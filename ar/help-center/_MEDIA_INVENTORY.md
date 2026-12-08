@@ -671,6 +671,10 @@ Fill these assets; paths are already referenced in MDX.
 - [ ] `/images/help/settings/products/categories-variants-categories.webp` — scene: نافذة إدارة الفئات — شجرة أو جدول بفئتين وزر «إنشاء»
 - [ ] `/images/help/settings/products/import-mapping.webp` — scene: خطوة «ربط الأعمدة» — عمود «name» مربوط بـ «اسم المنتج» وعداد «X من Y أعمدة تم ربطها» | فيديو (مستحسن): 45 ثانية: قالب → رفع → ربط → بدء.
 - [ ] `/images/help/settings/products/overview-catalog.webp` — scene: صفحة المنتجات — عرض جدول مع فلاتر الحالة والنوع وأزرار «إضافة منتج» و«استيراد»
+- [ ] `/images/help/settings/products/feed-menu.webp` — scene: صفحة المنتجات مع قائمة «استيراد» مفتوحة وفيها «استيراد من ملف» و«ربط Feed» مظلّلاً
+- [ ] `/images/help/settings/products/feed-add-gif.webp` — scene: GIF 5ث: لصق رابط في نافذة «ربط Feed المنتجات» ثم «إضافة الرابط» وظهور «جارٍ المزامنة…»
+- [ ] `/images/help/settings/products/feed-synced.webp` — scene: نافذة «ربط Feed المنتجات» وفيها رابط واحد بحالة «تمت المزامنة · 240 منتج» وأزرار «مزامنة الآن» و«تعديل» و«إزالة»
+- [ ] `/images/help/orders/abandoned-carts-list.webp` — scene: صفحة السلال المتروكة — جدول بأعمدة العميل والمنتجات والإجمالي والحالة وتاريخ الترك والمتجر، مع البحث وفلتر الحالة
 - [ ] `/images/help/settings/team/availability-status-picker.webp` — scene: قائمة منسدلة للتوفر من رأس التطبيق (Online / Busy / Break / Offline) مع الحالة الحالية مُظلَّلة
 - [ ] `/images/help/settings/team/branches-form.webp` — scene: تبويب الفروع — نموذج «إنشاء فرع» مع عنوان ومشرف
 - [ ] `/images/help/settings/team/departments-table.webp` — scene: تبويب الأقسام في `/settings/structure` — جدول برمز، عنوان، مشرف، عدد الأعضاء
