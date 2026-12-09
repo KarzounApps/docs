@@ -1329,16 +1329,9 @@
                     ]
                   },
                   {
-                    "group": "الرؤى",
+                    "group": "مركز التقارير",
                     "pages": [
-                      "ar/help-center/guides/insights/overview",
-                      "ar/help-center/guides/insights/create-dashboard",
-                      "ar/help-center/guides/insights/manage-dashboards",
-                      "ar/help-center/guides/insights/charts-and-filters",
-                      "ar/help-center/guides/insights/conversation-reports",
-                      "ar/help-center/guides/insights/csat",
-                      "ar/help-center/guides/insights/contact-insights",
-                      "ar/help-center/guides/insights/live-and-export"
+                      "ar/help-center/guides/insights/overview"
                     ]
                   }
                 ]
@@ -1986,6 +1979,34 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/ar/help-center/guides/insights/create-dashboard",
+      "destination": "/ar/help-center/guides/insights/overview"
+    },
+    {
+      "source": "/ar/help-center/guides/insights/manage-dashboards",
+      "destination": "/ar/help-center/guides/insights/overview"
+    },
+    {
+      "source": "/ar/help-center/guides/insights/charts-and-filters",
+      "destination": "/ar/help-center/guides/insights/overview"
+    },
+    {
+      "source": "/ar/help-center/guides/insights/conversation-reports",
+      "destination": "/ar/help-center/guides/insights/overview"
+    },
+    {
+      "source": "/ar/help-center/guides/insights/csat",
+      "destination": "/ar/help-center/guides/insights/overview"
+    },
+    {
+      "source": "/ar/help-center/guides/insights/contact-insights",
+      "destination": "/ar/help-center/guides/insights/overview"
+    },
+    {
+      "source": "/ar/help-center/guides/insights/live-and-export",
+      "destination": "/ar/help-center/guides/insights/overview"
+    },
     {
       "source": "/ar/help-center/guides/contacts/doc-1890489",
       "destination": "/ar/help-center/guides/contacts/overview"
