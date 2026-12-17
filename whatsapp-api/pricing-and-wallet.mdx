@@ -7,7 +7,7 @@ WhatsApp messages are charged per message, at WhatsApp's rate for the recipient'
 
 ## Reservation before each send
 
-Every billable request reserves its expected cost from your wallet before the message is sent:
+Every billable request reserves the message's cost from your wallet before it is sent:
 
 | Request | Reserves |
 | --- | --- |
@@ -16,15 +16,26 @@ Every billable request reserves its expected cost from your wallet before the me
 | `POST /calling/calls` | Yes |
 | Everything else (templates, media, profile…) | No |
 
-- The amount is based on the recipient's country (`to`, or the country of `recipient`).
-- If WhatsApp rejects the message, the reservation is released at once.
-- If it's accepted, the reservation stays until the final charge reaches your wallet, then the final charge replaces it.
+The amount is WhatsApp's rate for the recipient's country (`to`, or the country of `recipient`), rounded up to the next cent, for the category the message is billed at:
 
-Your **available balance** is the wallet balance minus open reservations.
+| Message | Reserved at |
+| --- | --- |
+| Template | The template's category: marketing, utility or authentication |
+| Any other message on `/messages` | The service rate |
+| `/marketing_messages` and calls | The marketing rate |
+
+- Authentication templates are reserved at the authentication-international rate in countries that have one, because Karzoun can't tell in advance which of the two WhatsApp will charge.
+- A marketing template with a bid above 100% is reserved at its bid, since WhatsApp can charge up to it.
+- A group send is reserved for every participant it can reach, at the highest rate for its category, because a group ID doesn't say where participants are.
+- A template Karzoun doesn't know yet, for example one you just created in Meta Business Suite, is reserved at the marketing rate on its first sends. Karzoun then picks it up and the next sends use its own category.
+- If WhatsApp rejects the message, the reservation is released at once.
+- If it's accepted, the reservation is released after 2 hours, by which time the final charge has reached your wallet.
+
+Sends can go out while their reservations add up to your wallet balance. The balance in **Billing** doesn't subtract open reservations.
 
 ## 402 Payment Required
 
-When the available balance can't cover a send, the API answers `402` and nothing is sent:
+When your wallet balance minus open reservations can't cover a send, the API answers `402` and nothing is sent:
 
 ```json
 {
@@ -39,7 +50,7 @@ When the available balance can't cover a send, the API answers `402` and nothing
 Add funds in **Billing**, or turn on auto top-up, then retry.
 
 <Tip>
-  Sending a campaign? Check the available balance first and send in batches. Each request reserves its own cost, so a large burst can reach the limit partway through.
+  Sending a campaign? Each request reserves its own cost for up to 2 hours, so a large burst can reach your balance partway through even though the final charges are lower. Keep enough balance for the whole burst at the reserved rate, or send in batches.
 </Tip>
 
 ## Spend

@@ -16,7 +16,7 @@ description: "Fixes for the most common WhatsApp API problems, and answers to fr
     WhatsApp doesn't guarantee order. Wait for the first message's `delivered` status before sending the next one when order matters.
   </Accordion>
   <Accordion title="I get 402">
-    Your wallet's available balance can't cover the send. Add balance in **Billing**. Open reservations from recent sends count against the balance until they're charged. See [Pricing and wallet](/whatsapp-api/pricing-and-wallet).
+    Your wallet balance minus open reservations can't cover the send. Each send reserves its cost for up to 2 hours, so a burst can hit this even when **Billing** shows enough. The error message gives the exact numbers. Wait for reservations to clear, or add balance. See [Pricing and wallet](/whatsapp-api/pricing-and-wallet).
   </Accordion>
   <Accordion title="I get 130429">
     You're sending faster than the number's throughput. Retry with exponential backoff and spread your sends out.
