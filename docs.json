@@ -328,6 +328,7 @@
                 "pages": [
                   "ar/developers/guides/pagination",
                   "ar/developers/guides/webhooks",
+                  "ar/developers/guides/push-notifications",
                   "ar/developers/guides/errors"
                 ]
               },
@@ -1492,6 +1493,7 @@
                 "pages": [
                   "developers/guides/pagination",
                   "developers/guides/webhooks",
+                  "developers/guides/push-notifications",
                   "developers/guides/errors"
                 ]
               },

@@ -1,0 +1,117 @@
+---
+title: "إشعارات تطبيقك"
+description: "سجّل أجهزة تطبيقك على جهات الاتصال في كرزون لتصلها حملات الإشعارات."
+---
+
+تصل حملات الإشعارات في كرزون إلى كل جهاز مسجّل على جهة الاتصال. خادمك هو من يسجّل الأجهزة: بعد أن يسجّل المستخدم دخوله إلى تطبيقك، يخبر كرزون أن «رمز الإشعارات هذا يخص جهة الاتصال هذه». وعندما يسجّل المستخدم خروجه، يزيل الرمز.
+
+كرزون لا تجمع رموز الإشعارات بنفسها. هذا الدليل للتطبيقات التي تبنيها أنت، على Android أو iOS أو Expo.
+
+## كيف يعمل
+
+<Steps>
+  <Step title="يحصل تطبيقك على رمز إشعارات">
+    يعطي Firebase Cloud Messaging (`getToken`) أو Expo (`getExpoPushTokenAsync`) التطبيق رمزاً للجهاز.
+  </Step>
+  <Step title="يرسله تطبيقك إلى خادمك">
+    أرسله مع جلسة المستخدم، بالطريقة نفسها التي يستدعي بها التطبيق أي واجهة من واجهاتك.
+  </Step>
+  <Step title="يسجّله خادمك في كرزون">
+    استدعِ [`customersPushDeviceToken`](/api-reference/mutations/customersPushDeviceToken) بمفتاح API. تحفظ كرزون الرمز على جهة الاتصال المطابقة.
+  </Step>
+  <Step title="عند تسجيل الخروج، يزيله خادمك">
+    استدعِ [`customersRemoveDeviceToken`](/api-reference/mutations/customersRemoveDeviceToken) حتى يتوقف الجهاز عن استقبال إشعارات جهة الاتصال تلك.
+  </Step>
+</Steps>
+
+<Warning>
+  استدعِ كرزون من خادمك فقط. لا تضع مفتاح API داخل تطبيقك أبداً: يمكن لأي شخص استخراجه، وعندها يستطيع تسجيل هاتفه على جهة اتصال أخرى واستقبال إشعاراتها.
+</Warning>
+
+## قبل أن تبدأ
+
+**مفتاح API بنطاق `push-devices:write`.** أنشئ مفتاح حساب من **المطوّر ← مفاتيح API** واختر هذا النطاق وحده. يسجّل الأجهزة ويزيلها فقط، ولا يستطيع عرض جهات الاتصال أو قراءتها. إذا قيّدت المفتاح بمجموعة مستخدمين، فيجب أن تملك المجموعة صلاحية تعديل جهات الاتصال، وصلاحية إضافتها إن استخدمت `createIfMissing`. راجع [المصادقة](/ar/developers/getting-started/authentication).
+
+**طريقة تُوصل بها كرزون الإشعارات إلى تطبيقك.** يعتمد ذلك على مصدر رموز تطبيقك:
+
+| تطبيقك يستخدم | ما تحتاجه كرزون |
+| --- | --- |
+| Firebase Cloud Messaging (Android وiOS) | ربط مشروع Firebase الخاص بك بحسابك في كرزون. الرموز لا تعمل إلا مع مشروع Firebase الذي أصدرها. تواصل مع دعم كرزون لربطه؛ ستحتاج مفتاح حساب خدمة من **Firebase console ← Project settings ← Service accounts**. ولـ iOS، ارفع مفتاح إشعارات Apple (`.p8`) من **Project settings ← Cloud Messaging** في مشروع Firebase نفسه. |
+| رموز Expo | لا شيء إضافي، ما دام خيار **Enhanced security for push notifications** مطفأً في مشروع Expo. يُوصل Expo الإشعارات باستخدام بيانات FCM وApple التي أعددتها فيه. |
+
+## تسجيل جهاز
+
+حدّد جهة الاتصال بواحد أو أكثر من `customerId` أو `code` (معرّف المستخدم لديك) أو `email` أو `phone`. تبحث كرزون بهذا الترتيب وتأخذ أول تطابق.
+
+<CodeGroup>
+```graphql GraphQL
+mutation {
+  customersPushDeviceToken(
+    code: "user_8231"
+    email: "sara@example.com"
+    token: "fcm-or-expo-token"
+    platform: "android"
+    createIfMissing: true
+  ) {
+    customerId
+    created
+  }
+}
+```
+
+```bash cURL
+curl -X POST 'https://YOUR_SUBDOMAIN.api.karzoun.chat/graphql' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer kz_live_YOUR_API_KEY' \
+  -d '{
+    "query": "mutation ($token: String!) { customersPushDeviceToken(code: \"user_8231\", email: \"sara@example.com\", token: $token, platform: \"android\", createIfMissing: true) { customerId created } }",
+    "variables": { "token": "fcm-or-expo-token" }
+  }'
+```
+</CodeGroup>
+
+| الوسيط | ملاحظات |
+| --- | --- |
+| `customerId` و`code` و`email` و`phone` | واحد على الأقل. `phone` بصيغة E.164، مثل `+966501234567`. |
+| `token` | الرمز من Firebase أو Expo. |
+| `platform` | `android` أو `ios` أو `expo` أو `web`. |
+| `oldToken` | الرمز الذي يحل هذا محله. مرّره عندما يبلّغ التطبيق عن رمز مُجدَّد. |
+| `createIfMissing` | أنشئ جهة الاتصال من `code` و`email` و`phone` إن لم تطابق أي جهة. الافتراضي `false`، ويعيد عندها خطأ «Customer not found». |
+
+ما تفعله كرزون بالرمز:
+
+- تسجيل الرمز نفسه مرة أخرى يحدّثه فقط، لذا يمكنك استدعاؤها عند كل فتح للتطبيق.
+- الجهاز يخص جهة اتصال واحدة. إن كان الرمز مسجّلاً على جهة أخرى، يُزال منها. هذا يغطي تسجيل شخصين الدخول على الهاتف نفسه.
+- تحتفظ كل جهة اتصال بعشرة أجهزة كحد أقصى. تسجيل جهاز حادي عشر يُسقط أقدمها تسجيلاً.
+
+## إزالة جهاز
+
+استدعِ هذه العملية عندما يسجّل المستخدم خروجه، أو عندما يعلم تطبيقك أنه حُذف. تزيل الرمز من كل جهة اتصال تملكه، وتنجح حتى لو لم تملكه أي جهة.
+
+```graphql
+mutation {
+  customersRemoveDeviceToken(token: "fcm-or-expo-token")
+}
+```
+
+لا تحتاج لتنظيف الرموز المنتهية بنفسك. عندما يبلّغ Firebase أو Expo أثناء حملة أن رمزاً لم يعد صالحاً، تزيله كرزون.
+
+## إرسال إشعار
+
+أنشئ حملة بقناة الإشعارات من **الحملات**. تصل إلى كل جهة اتصال في جمهورها لديها جهاز مسجّل واحد على الأقل.
+
+## حل المشكلات
+
+| العَرَض | السبب المحتمل |
+| --- | --- |
+| `INSUFFICIENT_SCOPE` | المفتاح لا يملك `push-devices:write`. |
+| `Customer not found` | لم تطابق أي جهة اتصال. راجع المعرّفات، أو مرّر `createIfMissing: true`. |
+| `Permission required` | مجموعة مستخدمي المفتاح لا تستطيع تعديل جهات الاتصال، أو إضافتها عندما ينشئ `createIfMissing` جهة جديدة. |
+| سُجّل الجهاز ولا يصل شيء على Android أو iOS | مشروع Firebase الخاص بك غير مربوط بحسابك بعد، أو مفتاح إشعارات Apple لتطبيق iOS غير موجود في ذلك المشروع. |
+| سُجّل الجهاز ولا يصل شيء على Expo | خيار Enhanced security for push notifications مفعّل في مشروع Expo. |
+
+## الخطوات التالية
+
+- [`customersPushDeviceToken`](/api-reference/mutations/customersPushDeviceToken) و[`customersRemoveDeviceToken`](/api-reference/mutations/customersRemoveDeviceToken) في مرجع الواجهة
+- [المصادقة](/ar/developers/getting-started/authentication)
+- [الأخطاء](/ar/developers/guides/errors)
