@@ -16,7 +16,7 @@ People who keep using the app stay signed in. A stolen token stops working withi
 
 ## Design
 
-**Access token.** Same JWT, Redis key and `auth-token` cookie as today. The lifetime becomes short (target 15 min). The gateway does not change.
+**Access token.** Same JWT, Redis key and `auth-token` cookie as today. The lifetime becomes short (target 15 min). The gateway's request check does not change.
 
 **Refresh token.** A random 256-bit opaque string, not a JWT.
 
@@ -45,6 +45,8 @@ People who keep using the app stay signed in. A stolen token stops working withi
 | Password change or reset, 2FA enabled, user deactivated, "sign out other sessions" | every family and access token of the user |
 
 Access tokens are short-lived, so anything missed still dies within 15 min.
+
+**Open websockets.** A socket is authenticated once, when it connects, so today it outlives logout. On revocation, core publishes `session-revoked` (userId, plus the token hashes, or "all") on Redis. Every gateway pod closes the matching sockets with code 4403. The clients already treat 4403 as "session ended": they try one refresh, then go to login. A socket does not need to close when its 15-minute access token expires, because revocation is pushed.
 
 ## Clients
 
@@ -77,9 +79,14 @@ About a week for one developer:
 | Core (store, endpoint, revocation, tests) | 2–3 days |
 | Web | 1 day |
 | Mobile | 1–2 days plus the release |
-| Gateway | no change |
+| Gateway (close sockets on revocation) | half a day |
 
-## Open points
+## Decisions (2026-12-21)
 
-- Whether to close open websockets when a session is revoked. Today a socket that is already connected outlives logout until it disconnects.
-- Whether the 90-day absolute cap should be per workspace policy (enterprise customers may want shorter).
+| Question | Decision |
+|---|---|
+| Access token lifetime | 15 min |
+| Sign-in required after | 30 days without use |
+| Absolute cap | 90 days, fixed for all workspaces (per-workspace policy later if enterprise asks) |
+| Revocation cuts open websockets | yes, immediately |
+| Refresh endpoint | REST `POST /auth/refresh` |
