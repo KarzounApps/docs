@@ -1,0 +1,117 @@
+---
+title: "Push notifications for your app"
+description: "Register your mobile app's devices on Karzoun contacts so push broadcasts reach them."
+---
+
+Karzoun push broadcasts go to every device registered on a contact. Your backend registers each device: after a user signs in to your app, it tells Karzoun "this push token belongs to this contact". When the user signs out, it removes the token.
+
+Karzoun does not collect push tokens itself. This guide is for apps you build, on Android, iOS or Expo.
+
+## How it works
+
+<Steps>
+  <Step title="Your app gets a push token">
+    Firebase Cloud Messaging (`getToken`) or Expo (`getExpoPushTokenAsync`) gives the app a token for the device.
+  </Step>
+  <Step title="Your app sends it to your backend">
+    Send it with the user's session, the same way the app calls any of your own APIs.
+  </Step>
+  <Step title="Your backend registers it on Karzoun">
+    Call [`customersPushDeviceToken`](/api-reference/mutations/customersPushDeviceToken) with your API key. Karzoun saves the token on the matching contact.
+  </Step>
+  <Step title="On sign-out, your backend removes it">
+    Call [`customersRemoveDeviceToken`](/api-reference/mutations/customersRemoveDeviceToken) so the device stops getting that contact's pushes.
+  </Step>
+</Steps>
+
+<Warning>
+  Call Karzoun from your server only. Never put an API key in your app: anyone can extract it, and with it they could register their own phone on another contact and receive that contact's notifications.
+</Warning>
+
+## Before you start
+
+**An API key with the `push-devices:write` scope.** Create a workspace key in **Developer → API keys** and pick only this scope. It can register and remove devices, and nothing else: it cannot list or read contacts. If you cap the key with a user group, that group needs permission to edit contacts, and to add contacts if you use `createIfMissing`. See [Authentication](/developers/getting-started/authentication).
+
+**A way for Karzoun to deliver to your app.** That depends on how your app gets its tokens:
+
+| Your app uses | What Karzoun needs |
+| --- | --- |
+| Firebase Cloud Messaging (Android, iOS) | Your Firebase project connected to your workspace. Tokens only work with the Firebase project that issued them. Contact Karzoun support to connect it; you will need a service account key from **Firebase console → Project settings → Service accounts**. For iOS, upload your Apple push key (`.p8`) in **Project settings → Cloud Messaging** in that same Firebase project. |
+| Expo push tokens | Nothing extra, as long as **Enhanced security for push notifications** is off in your Expo project. Expo delivers using the FCM and Apple credentials you set up in Expo. |
+
+## Register a device
+
+Identify the contact with one or more of `customerId`, `code` (your own user id), `email` or `phone`. Karzoun looks them up in that order and uses the first match.
+
+<CodeGroup>
+```graphql GraphQL
+mutation {
+  customersPushDeviceToken(
+    code: "user_8231"
+    email: "sara@example.com"
+    token: "fcm-or-expo-token"
+    platform: "android"
+    createIfMissing: true
+  ) {
+    customerId
+    created
+  }
+}
+```
+
+```bash cURL
+curl -X POST 'https://YOUR_SUBDOMAIN.api.karzoun.chat/graphql' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer kz_live_YOUR_API_KEY' \
+  -d '{
+    "query": "mutation ($token: String!) { customersPushDeviceToken(code: \"user_8231\", email: \"sara@example.com\", token: $token, platform: \"android\", createIfMissing: true) { customerId created } }",
+    "variables": { "token": "fcm-or-expo-token" }
+  }'
+```
+</CodeGroup>
+
+| Argument | Notes |
+| --- | --- |
+| `customerId`, `code`, `email`, `phone` | At least one. `phone` in E.164 format, e.g. `+966501234567`. |
+| `token` | The token from Firebase or Expo. |
+| `platform` | `android`, `ios`, `expo` or `web`. |
+| `oldToken` | The token this one replaces. Pass it when the app reports a refreshed token. |
+| `createIfMissing` | Create the contact from `code`, `email` and `phone` when none matches. Default `false`, which returns a "Customer not found" error instead. |
+
+What Karzoun does with it:
+
+- Registering the same token again only refreshes it, so you can call this on every app launch.
+- A device belongs to one contact. If another contact had this token, it is removed from them. This covers two people signing in on the same phone.
+- Each contact keeps up to 10 devices. Registering an 11th drops the one registered longest ago.
+
+## Remove a device
+
+Call this when the user signs out, or when your app learns it was uninstalled. It removes the token from every contact that has it, and succeeds when none does.
+
+```graphql
+mutation {
+  customersRemoveDeviceToken(token: "fcm-or-expo-token")
+}
+```
+
+You do not need to clean up dead tokens yourself. When Firebase or Expo reports a token as no longer valid during a broadcast, Karzoun removes it.
+
+## Send a push
+
+Create a broadcast with the push channel in **Broadcasts**. It goes to every contact in its audience that has at least one registered device.
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+| --- | --- |
+| `INSUFFICIENT_SCOPE` | The key does not have `push-devices:write`. |
+| `Customer not found` | No contact matched. Check the identifiers, or pass `createIfMissing: true`. |
+| `Permission required` | The key's user group cannot edit contacts, or cannot add them when `createIfMissing` creates one. |
+| Registered, but nothing arrives on Android or iOS | Your Firebase project is not connected to your workspace yet, or the iOS app's Apple push key is missing from that project. |
+| Registered, but nothing arrives on Expo | Enhanced security for push notifications is on in your Expo project. |
+
+## Next steps
+
+- [`customersPushDeviceToken`](/api-reference/mutations/customersPushDeviceToken) and [`customersRemoveDeviceToken`](/api-reference/mutations/customersRemoveDeviceToken) in the API reference
+- [Authentication](/developers/getting-started/authentication)
+- [Errors](/developers/guides/errors)
