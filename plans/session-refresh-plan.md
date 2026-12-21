@@ -30,7 +30,7 @@ People who keep using the app stay signed in. A stolen token stops working withi
 
 **Endpoint.** `POST /auth/refresh` is a core REST route, public at the gateway, rate-limited per IP.
 
-- It is a REST route, not GraphQL, so it still works when GraphQL rejects the expired access token, and the cookie path can be scoped to it.
+- It is a REST route, not a public GraphQL mutation, so the refresh cookie can be scoped to `Path=/auth/refresh`. On `/graphql` it would be sent with every request.
 - It reads the cookie (web) or the body (mobile), then rotates.
 - It re-checks that the user `isActive`, then mints the new access token with `mintSessionToken`.
 - It returns `{ token }`, plus `refreshToken` for mobile only.
